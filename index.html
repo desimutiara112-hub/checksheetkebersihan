@@ -236,8 +236,8 @@
                         <option value="all" class="bg-slate-800">Semua Kategori Bagian</option>
                         <option value="lab4_1" class="bg-slate-800">Lantai 1 Lab 4.0 & Selasar</option>
                         <option value="lab4_2" class="bg-slate-800">Lantai 2 Lab 4.0</option>
-                        <option value="rguru" class="bg-slate-800">Ruang Guru</option>
-                        <option value="ralat" class="bg-slate-800">Ruang Peralatan</option>
+                        <option value="ruang guru" class="bg-slate-800">Ruang Guru</option>
+                        <option value="ruang alat" class="bg-slate-800">Ruang Peralatan</option>
                         <option value="lab3_selasar" class="bg-slate-800">Selasar Depan Lab 3.0</option>
                         <option value="lab3_utama" class="bg-slate-800">Ruang Utama Lab 3.0</option>
                     </select>
@@ -471,7 +471,7 @@
                         <select onchange="updateCondition(${originalIndex}, this.value)" class="glass-input w-full text-xs px-2.5 py-1.5 rounded-lg text-slate-200">
                             <option value="Bersih" ${item.condition === 'Bersih' ? 'selected' : ''} class="bg-slate-800">Bersih</option>
                             <option value="Cukup Bersih" ${item.condition === 'Cukup Bersih' ? 'selected' : ''} class="bg-slate-800">Cukup Bersih</option>
-                            <option value="Kurang Bersih" ${item.condition === 'Kurang Bersih' ? 'selected' : ''} class="bg-slate-800">Kurang Bersih</option>
+                            <option value="Tidak Bersih" ${item.condition === 'Tidak Bersih' ? 'selected' : ''} class="bg-slate-800">Tidak Bersih</option>
                         </select>
                     </td>
                     <td class="py-3 px-4">
