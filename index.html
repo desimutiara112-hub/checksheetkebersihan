@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checksheet Kebersihan LAB TEI</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts Inter & Outfit -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#ecfeff',
+                            100: '#cffaff',
+                            500: '#06b6d4',
+                            600: '#0891b2',
+                            700: '#0e7490',
+                            900: '#164e63',
+                        },
+                        tech: {
+                            dark: '#0f172a',
+                            card: '#1e293b',
+                            accent: '#38bdf8'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        heading: ['Outfit', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #0f172a;
+            color: #f8fafc;
+            font-family: 'Inter', sans-serif;
+        }
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .glass-input {
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+        .glass-input:focus {
+            border-color: #38bdf8;
+            outline: none;
+            box-shadow: 0 0 10px rgba(56, 189, 248, 0.3);
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #0891b2;
+        }
+        /* Style khusus untuk mode cetak */
+        @media print {
+            body {
+                background: white !important;
+                color: black !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .glass-panel {
+                background: white !important;
+                border: 1px solid #cbd5e1 !important;
+                box-shadow: none !important;
+                color: black !important;
+            }
+            input, select, textarea {
+                background: white !important;
+                color: black !important;
+                border: 1px solid #94a3b8 !important;
+            }
+            .print-text-dark {
+                color: #0f172a !important;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen pb-12">
+
+    <!-- Top Navigation Bar (Clean Header Without Save/Print Action Buttons) -->
+    <header class="no-print sticky top-0 z-50 glass-panel border-b border-slate-700/50 mb-6 px-4 py-3">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <div class="p-2.5 bg-cyan-500/10 border border-cyan-500/30 rounded-xl text-cyan-400">
+                    <i class="fa-solid fa-microchip text-2xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold font-heading text-white tracking-wide">CHECKSHEET KEBERSIHAN LAB 4.0 & 3.0</h1>
+                    <p class="text-xs text-slate-400">Sistem Kebersihan & Perawatan Laboratorium Teknik Elektronika Industri</p>
+                </div>
+            </div>
+
+            <!-- Quick Status Badge -->
+            <div class="flex items-center gap-3">
+                <span id="header-status-badge" class="text-xs px-3 py-1.5 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 font-medium flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span> Mode Inspeksi Active
+                </span>
+                <button onclick="resetForm()" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-700 hover:bg-slate-600 text-slate-200 transition flex items-center gap-2">
+                    <i class="fa-solid fa-rotate"></i> Reset Form
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 space-y-6">
+
+        <!-- Progress Kebersihan Banner -->
+        <section class="glass-panel rounded-2xl p-5 border border-slate-700/60 shadow-xl">
+            <div class="flex flex-col md:flex-row items-center justify-between gap-4 mb-3">
+                <div class="flex items-center gap-3">
+                    <i class="fa-solid fa-chart-line text-cyan-400 text-xl"></i>
+                    <div>
+                        <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-300">Status Kelengkapan Checksheet</h2>
+                        <p class="text-xs text-slate-400">Isi checklist di bagian bawah sebelum mencetak laporan</p>
+                    </div>
+                </div>
+                <div class="text-right">
+                    <span id="progress-percent" class="text-3xl font-bold font-heading text-cyan-400">0%</span>
+                </div>
+            </div>
+            <div class="w-full bg-slate-800 rounded-full h-3 overflow-hidden border border-slate-700">
+                <div id="progress-bar" class="bg-gradient-to-r from-cyan-500 to-emerald-400 h-full w-0 transition-all duration-500"></div>
+            </div>
+        </section>
+
+        <!-- Informasi Umum & Koordinator (Shift removed, Custom Room added) -->
+        <section class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="glass-panel rounded-2xl p-5 border border-slate-700/60 md:col-span-2 space-y-4">
+                <div class="flex items-center gap-2 border-b border-slate-700/60 pb-3">
+                    <i class="fa-solid fa-circle-info text-cyan-400"></i>
+                    <h3 class="font-heading font-semibold text-lg text-white">Informasi Sesi Kebersihan</h3>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="sm:col-span-2">
+                        <div class="flex justify-between items-center mb-1">
+                            <label class="block text-xs font-medium text-slate-400">NAMA AREA LAB</label>
+                            <div class="flex gap-1 text-[10px] text-cyan-400 no-print">
+                                <button type="button" onclick="setPresetRoom('Lab 4.0')" class="hover:underline">Lab 4.0</button> •
+                                <button type="button" onclick="setPresetRoom('Lab 3.0')" class="hover:underline">Lab 3.0</button> •
+                            </div>
+                        </div>
+                        <input type="text" id="lab-room" placeholder="Ketik nama area lab" class="w-full text-sm font-semibold text-white px-3 py-2 rounded-lg glass-input placeholder-slate-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-400 mb-1">Tanggal Inspeksi</label>
+                        <input type="datetime-local" id="inspection-date" class="w-full text-sm font-semibold text-white px-3 py-2 rounded-lg glass-input">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-400 mb-1">Nama Koordinator</label>
+                        <input type="text" id="coordinator-name" placeholder="Masukkan nama koordinator" class="w-full text-sm font-semibold text-cyan-300 px-3 py-2 rounded-lg glass-input">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Stats Card -->
+        <div class="glass-panel rounded-2xl p-5 border border-slate-700/60 flex flex-col justify-between">
+            <div class="flex items-center gap-2 border-b border-slate-700/60 pb-3 mb-4">
+                <i class="fa-solid fa-chart-pie text-cyan-400"></i>
+                <h3 class="font-heading font-semibold text-lg text-white">Status Kehadiran Petugas Piket</h3>
+            </div>
+            <div class="grid grid-cols-2 gap-3 text-center">
+                <div class="bg-slate-800/60 p-2.5 rounded-xl border border-slate-700/50">
+                    <span class="text-[11px] text-slate-400 block">Total Tim Piket</span>
+                    <span id="stat-total" class="text-xl font-bold font-heading text-white">0 orang</span>
+                </div>
+                <div class="bg-emerald-950/40 p-2.5 rounded-xl border border-emerald-800/50">
+                    <span class="text-[11px] text-emerald-400 block">Hadir Piket</span>
+                    <span id="stat-present" class="text-xl font-bold font-heading text-emerald-300">0</span>
+                </div>
+                <div class="bg-amber-950/40 p-2.5 rounded-xl border border-amber-800/50">
+                    <span class="text-[11px] text-amber-400 block">Mengganti Piket</span>
+                    <span id="stat-permission" class="text-xl font-bold font-heading text-amber-300">0</span>
+                </div>
+                <div class="bg-rose-950/40 p-2.5 rounded-xl border border-rose-800/50">
+                    <span class="text-[11px] text-rose-400 block">Tidak Piket</span>
+                    <span id="stat-absent" class="text-xl font-bold font-heading text-rose-300">0</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Daftar Petugas Piket -->
+    <section class="glass-panel rounded-2xl p-5 border border-slate-700/60 shadow-xl">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-700/60 pb-3 mb-4 gap-2">
+            <div class="flex items-center gap-2">
+                <i class="fa-solid fa-user-pen text-cyan-400 text-lg"></i>
+                <h3 class="font-heading font-semibold text-lg text-white">Petugas Piket</h3>
+            </div>
+            <div class="flex items-center gap-2 no-print">
+                <button onclick="addPicketMember()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-cyan-600 hover:bg-cyan-500 text-white transition flex items-center gap-1.5 shadow">
+                    <i class="fa-solid fa-user-plus"></i> Tambah Petugas
+                </button>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="picket-list-container">
+            <!-- Rendered by JavaScript -->
+        </div>
+    </section>
+
+    <!-- Tabel Checklist Area Kebersihan dengan Filter Kategori -->
+        <section class="glass-panel rounded-2xl p-5 border border-slate-700/60 shadow-xl">
+        <!-- Tabel Checklist Area Kebersihan dengan Filter Kategori -->
+        <section class="glass-panel rounded-2xl p-5 border border-slate-700/60 shadow-xl">
+            <div class="flex flex-col md:flex-row md:items-center justify-between border-b border-slate-700/60 pb-3 mb-4 gap-3">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-list-check text-cyan-400 text-lg"></i>
+                    <h3 class="font-heading font-semibold text-lg text-white">Inspeksi Kebersihan Bagian & Peralatan LAB</h3>
+                </div>
+                <!-- Kategori Filter & Quick Action -->
+                <div class="flex flex-wrap items-center gap-2 text-xs">
+                    <select id="category-filter" onchange="filterChecklist(this.value)" class="glass-input px-3 py-1.5 rounded-lg text-slate-200">
+                        <option value="all" class="bg-slate-800">Semua Kategori Bagian</option>
+                        <option value="lab4_1" class="bg-slate-800">Lantai 1 Lab 4.0 & Selasar</option>
+                        <option value="lab4_2" class="bg-slate-800">Lantai 2 Lab 4.0</option>
+                        <option value="rguru" class="bg-slate-800">Ruang Guru</option>
+                        <option value="ralat" class="bg-slate-800">Ruang Peralatan</option>
+                        <option value="lab3_selasar" class="bg-slate-800">Selasar Depan Lab 3.0</option>
+                        <option value="lab3_utama" class="bg-slate-800">Ruang Utama Lab 3.0</option>
+                    </select>
+                    <button onclick="checkAllTasks(true)" class="px-3 py-1.5 rounded-lg bg-cyan-950 border border-cyan-800 text-cyan-400 hover:bg-cyan-900 transition">
+                        <i class="fa-solid fa-check-double"></i> Centang Semua
+                    </button>
+                    <button onclick="addNewTask()" class="px-3 py-1.5 rounded-lg bg-emerald-950 border border-emerald-800 text-emerald-400 hover:bg-emerald-900 transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-plus"></i> Tambah Tugas
+                    </button>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-sm border-collapse">
+                    <thead>
+                        <tr class="border-b border-slate-700 text-slate-400 bg-slate-900/40">
+                            <th class="py-3 px-4 w-12 text-center">No</th>
+                            <th class="py-3 px-4 w-52">Area Kebersihan</th>
+                            <th class="py-3 px-4 w-72">Tugas Kebersihan</th>
+                            <th class="py-3 px-4 w-48">Penanggung Jawab (PJ)</th>
+                            <th class="py-3 px-4 w-28 text-center">Status Check</th>
+                            <th class="py-3 px-4 w-44">Kondisi Area</th>
+                            <th class="py-3 px-4">Catatan / Keterangan</th>
+                            <th class="py-3 px-4 w-12 text-center no-print">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="checklist-table-body" class="divide-y divide-slate-800">
+                        <!-- Checklist items rendered by JS -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Section Catatan Umum & Tanda Tangan Digital -->
+        <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Catatan Tambahan & Evaluasi -->
+            <div class="glass-panel rounded-2xl p-5 border border-slate-700/60 flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center gap-2 border-b border-slate-700/60 pb-3 mb-4">
+                        <i class="fa-solid fa-comment-medical text-cyan-400"></i>
+                        <h3 class="font-heading font-semibold text-lg text-white">Catatan & Rekomendasi Evaluasi</h3>
+                    </div>
+                    <textarea id="general-notes" rows="6" class="w-full glass-input rounded-xl p-3 text-sm text-slate-200 placeholder-slate-500 focus:ring-1 focus:ring-cyan-500" placeholder="Tuliskan catatan perbaikan, komponen rusak, fasilitas bench solder yang perlu diperbaiki, dll..."></textarea>
+                </div>
+                <div class="mt-4 p-3 bg-cyan-950/30 border border-cyan-800/40 rounded-xl flex items-center gap-3 text-xs text-cyan-300">
+                    <i class="fa-solid fa-shield-halved text-base"></i>
+                    <span>Sistem keselamatan pastikan Kipas, AC sudah dimatikan & Jendela sudah tertutup.</span>
+                </div>
+            </div>
+
+            <!-- Signature Canvas -->
+            <div class="glass-panel rounded-2xl p-5 border border-slate-700/60">
+                <div class="flex items-center justify-between border-b border-slate-700/60 pb-3 mb-4">
+                    <div class="flex items-center gap-2">
+                        <i class="fa-solid fa-signature text-cyan-400"></i>
+                        <h3 class="font-heading font-semibold text-lg text-white">Tanda Tangan Koordinator LAB</h3>
+                    </div>
+                    <span id="signature-status" class="text-xs px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">Belum Ditandatangani</span>
+                </div>
+
+                <div class="space-y-3">
+                    <p class="text-xs text-slate-400">Gunakan mouse atau touchscreen untuk memberikan tanda tangan pengesahan:</p>
+                    
+                    <div class="relative bg-slate-900 border-2 border-dashed border-slate-700 rounded-xl overflow-hidden touch-none h-44 flex items-center justify-center">
+                        <canvas id="signature-pad" class="w-full h-full cursor-crosshair"></canvas>
+                    </div>
+
+                    <div class="flex justify-between items-center pt-2">
+                        <button onclick="clearSignature()" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-eraser"></i> Hapus Tanda Tangan
+                        </button>
+                        <button onclick="lockSignature()" class="px-4 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-lock"></i> Kunci & Sahkan
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ACTION BUTTONS SECTION (Placed at the Very Bottom as Requested) -->
+        <section class="no-print glass-panel rounded-2xl p-6 border border-cyan-500/30 bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 shadow-2xl">
+            <div class="flex flex-col md:flex-row items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="p-3 bg-cyan-500/20 text-cyan-400 rounded-xl">
+                        <i class="fa-solid fa-file-export text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold text-white font-heading">Selesai & Simpan Inspeksi Harian</h3>
+                        <p class="text-xs text-slate-400">Pastikan seluruh data dan tanda tangan koordinator telah terisi lengkap sebelum mencetak.</p>
+                    </div>
+                </div>
+                
+                <div class="flex flex-wrap items-center gap-4 w-full md:w-auto justify-end">
+                    <button onclick="saveData()" class="px-6 py-3 rounded-xl text-sm font-semibold bg-slate-700 hover:bg-slate-600 text-slate-100 transition shadow-lg flex items-center justify-center gap-2.5">
+                        <i class="fa-solid fa-floppy-disk text-cyan-400"></i> Simpan Draft Laporan
+                    </button>
+                    <button onclick="window.print()" class="px-7 py-3 rounded-xl text-sm font-bold bg-gradient-to-r from-cyan-600 to-cyan-500 hover:from-cyan-500 hover:to-cyan-400 text-white transition shadow-xl shadow-cyan-900/40 flex items-center justify-center gap-2.5">
+                        <i class="fa-solid fa-print text-lg"></i> Cetak / PDF Checksheet
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="pt-6 border-t border-slate-800 text-center text-xs text-slate-500">
+            <p>© 2026 Checksheet Kebersihan LAB TEI - Sistem Inspeksi Fasilitas & Manajemen Laboratorium</p>
+        </footer>
+
+    </main>
+
+    <!-- Notification Toast Modal -->
+    <div id="toast" class="fixed bottom-6 right-6 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none z-50 flex items-center gap-3 bg-slate-800 border border-cyan-500 text-white px-4 py-3 rounded-xl shadow-2xl">
+        <i id="toast-icon" class="fa-solid fa-circle-check text-cyan-400 text-lg"></i>
+        <span id="toast-message" class="text-sm font-medium">Notifikasi</span>
+    </div>
+
+    <script>
+        // Data Default Petugas Piket LAB TEI
+        const defaultPicketMembers = [
+            " ",
+            " ",
+            " ",
+            " ",
+            " ",
+            " ",
+            " ",
+            " "
+        ];
+
+        // Area Kebersihan LAB TEI Terkategori & Rinci dengan Tugas-Tugas Spesifik
+        const checklistAreas = [
+            { id: 1, category: "lab4_1", area: "Lantai 1 Lab 4.0 & Selasar Depan", task: "Menyapu & mengepel lantai utama serta kolong meja praktikum, membersihkan halaman depan Lab", desc: "Pastikan bebas debu, potongan kabel/timah, dan lantai kering." }
+            { id: 3, category: "lab4_2", area: "Lantai 2 Lab 4.0", task: "Menyapu, ngepel & merapikan rak komponen", desc: "Membersihkan area lantai atas dan merapikan rak modul praktikum." },
+            { id: 4, category: "guru", area: "Ruang Guru", task: "Menyapu, ngepel & merapikan meja kerja guru", desc: "Membersihkan lantai, melap meja guru, dan mengosongkan tempat sampah." },
+            { id: 5, category: "ralat", area: "Ruang Peralatan", task: "Merapikan Tools, Solder Station & Tool Crib", desc: "Mencabut kabel probe solder, menata multimeter & tools pada tempatnya." },
+            { id: 6, category: "lab3_selasar", area: "Selasar Depan Lab 3.0", task: "Menyapu selasar & membersihkan kaca/jendela", desc: "Menyapu area koridor depan lab 3.0 dan melap kaca jendela pintu." },
+            { id: 7, category: "lab3_utama", area: "Ruang Utama Lab 3.0", task: "Menyapu, ngepel, melap debu, membersihkan langit-langit & merapikan bangku praktikum", desc: "Menyapu, mengepel, melap debu,  membersihkan langit-langit dan menata posisi kursi praktikum." }
+        ];
+
+        let state = {
+            pickets: defaultPicketMembers.map((name, i) => ({ id: i + 1, name: name, status: 'hadir' })),
+            checklists: checklistAreas.map(item => ({ id: item.id, category: item.category, area: item.area, task: item.task, desc: item.desc, checked: false, condition: 'Bersih', note: '', assignedTo: 'Semua Piket' })),
+            currentFilter: 'all',
+            signatureLocked: false
+        };
+
+        // Set Tanggal & Waktu Bawaan Secara Otomatis
+        function setInitialDateTime() {
+            const dateInput = document.getElementById('inspection-date');
+            if (dateInput) {
+                const now = new Date();
+                now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+                dateInput.value = now.toISOString().slice(0, 16);
+            }
+        }
+
+        // Set Preset Nama Ruangan
+        function setPresetRoom(roomName) {
+            const roomInput = document.getElementById('lab-room');
+            if (roomInput) {
+                roomInput.value = roomName;
+                showToast(`Ruangan diatur ke: ${roomName}`, "info");
+            }
+        }
+
+        // DOM Loaded Init
+        window.onload = function() {
+            setInitialDateTime();
+            renderPickets();
+            renderChecklist();
+            initSignaturePad();
+            updateProgress();
+            updatePicketStats();
+        };
+
+        // Update Status Kehadiran Petugas Piket
+        function updatePicketStatus(index, val) {
+            state.pickets[index].status = val;
+            updatePicketStats();
+        }
+
+        // Filter Checklist Berdasarkan Kategori
+        function filterChecklist(category) {
+            state.currentFilter = category;
+            renderChecklist();
+        }
+
+        // Render Tabel Checklist Kebersihan
+        function renderChecklist() {
+            const tbody = document.getElementById('checklist-table-body');
+            if (!tbody) return;
+            tbody.innerHTML = '';
+
+            const filteredItems = state.currentFilter === 'all' 
+                ? state.checklists 
+                : state.checklists.filter(c => c.category === state.currentFilter);
+
+            filteredItems.forEach((item, index) => {
+                const originalIndex = state.checklists.findIndex(c => c.id === item.id);
+                const tr = document.createElement('tr');
+                tr.className = item.checked 
+                    ? "bg-slate-800/40 hover:bg-slate-800/70 transition border-b border-slate-800" 
+                    : "hover:bg-slate-800/50 transition border-b border-slate-800";
+                
+                // Opsi Penanggung Jawab (PJ) diambil dari daftar petugas piket yang aktif
+                let pjOptions = `<option value="Semua Piket" ${item.assignedTo === 'Semua Piket' ? 'selected' : ''} class="bg-slate-800">Semua Piket</option>`;
+                state.pickets.forEach(p => {
+                    const selected = item.assignedTo === p.name ? 'selected' : '';
+                    pjOptions += `<option value="${p.name}" ${selected} class="bg-slate-800">${p.name}</option>`;
+                });
+
+                tr.innerHTML = `
+                    <td class="py-3 px-4 text-center font-bold text-cyan-400/80">${index + 1}</td>
+                    <td class="py-3 px-4">
+                        <input type="text" value="${item.area}" oninput="updateAreaName(${originalIndex}, this.value)" placeholder="Nama area..." class="glass-input w-full text-xs font-semibold px-2 py-1 rounded text-cyan-300">
+                    </td>
+                    <td class="py-3 px-4">
+                        <input type="text" value="${item.task}" oninput="updateTaskName(${originalIndex}, this.value)" placeholder="Nama tugas..." class="glass-input w-full text-xs font-semibold px-2 py-1 rounded text-white mb-1">
+                        <input type="text" value="${item.desc || ''}" oninput="updateTaskDesc(${originalIndex}, this.value)" placeholder="Deskripsi tugas..." class="glass-input w-full text-[11px] px-2 py-0.5 rounded text-slate-400">
+                    </td>
+                    <td class="py-3 px-4">
+                        <select onchange="updateTaskAssignment(${originalIndex}, this.value)" class="glass-input w-full text-xs px-2.5 py-1.5 rounded-lg text-cyan-300 font-medium cursor-pointer">
+                            ${pjOptions}
+                        </select>
+                    </td>
+                    <td class="py-3 px-4 text-center">
+                        <input type="checkbox" ${item.checked ? 'checked' : ''} onchange="toggleChecklist(${originalIndex}, this.checked)" 
+                               class="w-5 h-5 accent-cyan-500 rounded cursor-pointer transition">
+                    </td>
+                    <td class="py-3 px-4">
+                        <select onchange="updateCondition(${originalIndex}, this.value)" class="glass-input w-full text-xs px-2.5 py-1.5 rounded-lg text-slate-200">
+                            <option value="Bersih" ${item.condition === 'Bersih' ? 'selected' : ''} class="bg-slate-800">Bersih</option>
+                            <option value="Cukup Bersih" ${item.condition === 'Cukup Bersih' ? 'selected' : ''} class="bg-slate-800">Cukup Bersih</option>
+                            <option value="Kurang Bersih" ${item.condition === 'Kurang Bersih' ? 'selected' : ''} class="bg-slate-800">Kurang Bersih</option>
+                        </select>
+                    </td>
+                    <td class="py-3 px-4">
+                        <input type="text" value="${item.note}" oninput="updateNote(${originalIndex}, this.value)" 
+                               placeholder="Tambah keterangan area..." class="glass-input w-full text-xs px-2.5 py-1.5 rounded-lg text-slate-200 placeholder-slate-500">
+                    </td>
+                    <td class="py-3 px-4 text-center no-print">
+                        <button onclick="removeTaskItem(${originalIndex})" title="Hapus Tugas" class="text-slate-500 hover:text-rose-400 p-1 text-xs transition">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Update Penanggung Jawab Tugas
+        function updateTaskAssignment(index, val) {
+            state.checklists[index].assignedTo = val;
+        }
+
+        function updateAreaName(index, val) {
+            state.checklists[index].area = val;
+        }
+
+        function updateTaskName(index, val) {
+            state.checklists[index].task = val;
+        }
+
+        function updateTaskDesc(index, val) {
+            state.checklists[index].desc = val;
+        }
+
+        function addNewTask() {
+            const currentCat = state.currentFilter === 'all' ? 'lab4_1' : state.currentFilter;
+            const newTask = {
+                id: Date.now(),
+                category: currentCat,
+                area: 'Area Baru',
+                task: 'Tugas Kebersihan Baru',
+                desc: 'Keterangan rinci tugas',
+                checked: false,
+                condition: 'Bersih',
+                note: '',
+                assignedTo: 'Semua Piket'
+            };
+            state.checklists.push(newTask);
+            renderChecklist();
+            updateProgress();
+            showToast("Tugas kebersihan baru berhasil ditambahkan!", "success");
+        }
+
+        function removeTaskItem(index) {
+            if (state.checklists.length <= 1) {
+                showToast("Minimal harus ada 1 tugas kebersihan!", "warning");
+                return;
+            }
+            state.checklists.splice(index, 1);
+            renderChecklist();
+            updateProgress();
+            showToast("Tugas berhasil dihapus!", "info");
+        }
+
+        // Render Petugas Piket Editable & Dynamic
+        function renderPickets() {
+            const container = document.getElementById('picket-list-container');
+            if (!container) return;
+            container.innerHTML = '';
+
+            state.pickets.forEach((picket, index) => {
+                const card = document.createElement('div');
+                card.className = "bg-slate-800/60 border border-slate-700/70 rounded-xl p-3 space-y-2 hover:border-cyan-500/50 transition shadow-sm relative group";
+                card.innerHTML = `
+                    <div class="flex justify-between items-center">
+                        <span class="text-xs font-semibold text-cyan-400 flex items-center gap-1.5">
+                            <i class="fa-solid fa-user-tag text-[10px]"></i> Petugas #${index + 1}
+                        </span>
+                        <div class="flex items-center gap-1">
+                            <select onchange="updatePicketStatus(${index}, this.value)" class="glass-input text-xs px-2 py-1 rounded font-medium text-slate-200 cursor-pointer">
+                                <option value="hadir" ${picket.status === 'Hadir Piket' ? 'selected' : ''} class="bg-slate-800 text-emerald-400">Hadir Piket</option>
+                                <option value="tidak" ${picket.status === 'Tidak Piket' ? 'selected' : ''} class="bg-slate-800 text-amber-400">Tidak Piket</option>
+                                <option value="ganti" ${picket.status === 'Ganti Piket' ? 'selected' : ''} class="bg-slate-800 text-rose-400">Ganti Piket</option>
+                            </select>
+                            <button onclick="removePicketMember(${index})" title="Hapus Petugas" class="no-print text-slate-500 hover:text-rose-400 p-1 text-xs transition">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <input type="text" value="${picket.name}" oninput="updatePicketName(${index}, this.value)" 
+                           class="w-full text-sm font-semibold glass-input px-2.5 py-1.5 rounded-lg text-white focus:ring-1 focus:ring-cyan-400 transition" placeholder="Masukkan nama petugas...">
+                `;
+                container.appendChild(card);
+            });
+
+            updatePicketStats();
+        }
+
+        function addPicketMember() {
+            const nextId = state.pickets.length + 1;
+            state.pickets.push({
+                id: Date.now(),
+                name: `Petugas #${nextId}`,
+                status: 'hadir'
+            });
+            renderPickets();
+            renderChecklist();
+            showToast("Petugas baru berhasil ditambahkan", "info");
+        }
+
+        function removePicketMember(index) {
+            if (state.pickets.length <= 1) {
+                showToast("Minimal harus ada 1 petugas piket!", "warning");
+                return;
+            }
+            const removedName = state.pickets[index].name;
+            state.pickets.splice(index, 1);
+
+            // Reset assignment di tugas jika petugas ini dihapus
+            state.checklists.forEach(item => {
+                if (item.assignedTo === removedName) {
+                    item.assignedTo = 'Semua Piket';
+                }
+            });
+
+            renderPickets();
+            renderChecklist();
+            showToast("Petugas berhasil dihapus", "info");
+        }
+
+        // Update Nama Petugas dengan Real-time Auto-Sync ke Opsi PJ pada Tabel
+        function updatePicketName(index, val) {
+            const oldName = state.pickets[index].name;
+            const newName = val.trim() || `Petugas #${index + 1}`;
+            
+            state.pickets[index].name = val;
+
+            state.checklists.forEach(item => {
+                if (item.assignedTo === oldName) {
+                    item.assignedTo = newName;
+                }
+            });
+
+            renderChecklist();
+        }
+
+        function updatePicketStats() {
+            const total = state.pickets.length;
+            const present = state.pickets.filter(p => p.status === 'hadir').length;
+            const permission = state.pickets.filter(p => p.status === 'izin').length;
+            const absent = state.pickets.filter(p => p.status === 'alpa').length;
+
+            const elTotal = document.getElementById('stat-total');
+            const elPresent = document.getElementById('stat-present');
+            const elPermission = document.getElementById('stat-permission');
+            const elAbsent = document.getElementById('stat-absent');
+
+            if (elTotal) elTotal.textContent = `${total} orang`;
+            if (elPresent) elPresent.textContent = present;
+            if (elPermission) elPermission.textContent = permission;
+            if (elAbsent) elAbsent.textContent = absent;
+        }
+
+        function toggleChecklist(index, checked) {
+            state.checklists[index].checked = checked;
+            updateProgress();
+        }
+
+        function updateCondition(index, val) {
+            state.checklists[index].condition = val;
+        }
+
+        function updateNote(index, val) {
+            state.checklists[index].note = val;
+        }
+
+        function checkAllTasks(status) {
+            state.checklists.forEach(item => item.checked = status);
+            renderChecklist();
+            updateProgress();
+            showToast("Semua checklist diset selesai!", "info");
+        }
+
+        function updateProgress() {
+            const completed = state.checklists.filter(c => c.checked).length;
+            const total = state.checklists.length;
+            const percentage = Math.round((completed / total) * 100);
+
+            const progressBar = document.getElementById('progress-bar');
+            const progressPercent = document.getElementById('progress-percent');
+
+            if (progressBar) progressBar.style.width = `${percentage}%`;
+            if (progressPercent) progressPercent.textContent = `${percentage}%`;
+        }
+
+        // Signature Pad
+        let canvas, ctx;
+        let isDrawing = false;
+
+        function initSignaturePad() {
+            canvas = document.getElementById('signature-pad');
+            if (!canvas) return;
+            ctx = canvas.getContext('2d');
+            resizeCanvas();
+            window.addEventListener('resize', resizeCanvas);
+
+            canvas.addEventListener('mousedown', startDrawing);
+            canvas.addEventListener('mousemove', draw);
+            canvas.addEventListener('mouseup', stopDrawing);
+            canvas.addEventListener('mouseleave', stopDrawing);
+
+            canvas.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                const touch = e.touches[0];
+                canvas.dispatchEvent(new MouseEvent('mousedown', { clientX: touch.clientX, clientY: touch.clientY }));
+            });
+
+            canvas.addEventListener('touchmove', (e) => {
+                e.preventDefault();
+                const touch = e.touches[0];
+                canvas.dispatchEvent(new MouseEvent('mousemove', { clientX: touch.clientX, clientY: touch.clientY }));
+            });
+
+            canvas.addEventListener('touchend', (e) => {
+                e.preventDefault();
+                canvas.dispatchEvent(new MouseEvent('mouseup', {}));
+            });
+        }
+
+        function resizeCanvas() {
+            if (!canvas || !ctx) return;
+            const rect = canvas.getBoundingClientRect();
+            canvas.width = rect.width;
+            canvas.height = rect.height;
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 2.5;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+        }
+
+        function startDrawing(e) {
+            if (state.signatureLocked) return;
+            isDrawing = true;
+            const rect = canvas.getBoundingClientRect();
+            ctx.beginPath();
+            ctx.moveTo(e.clientX - rect.left, e.clientY - rect.top);
+        }
+
+        function draw(e) {
+            if (!isDrawing || state.signatureLocked) return;
+            const rect = canvas.getBoundingClientRect();
+            ctx.lineTo(e.clientX - rect.left, e.clientY - rect.top);
+            ctx.stroke();
+        }
+
+        function stopDrawing() {
+            isDrawing = false;
+        }
+
+        function clearSignature() {
+            if (!canvas || !ctx) return;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            state.signatureLocked = false;
+            const statusTag = document.getElementById('signature-status');
+            if (statusTag) {
+                statusTag.textContent = "Belum Ditandatangani";
+                statusTag.className = "text-xs px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30";
+            }
+            showToast("Tanda tangan dibersihkan", "info");
+        }
+
+        function lockSignature() {
+            if (!canvas || !ctx) return;
+            const pixelBuffer = new Uint32Array(ctx.getImageData(0, 0, canvas.width, canvas.height).data.buffer);
+            const hasDrawn = pixelBuffer.some(color => color !== 0);
+
+            if (!hasDrawn) {
+                showToast("Berikan tanda tangan terlebih dahulu!", "warning");
+                return;
+            }
+
+            state.signatureLocked = true;
+            const statusTag = document.getElementById('signature-status');
+            if (statusTag) {
+                statusTag.textContent = "Disahkan & Dikunci";
+                statusTag.className = "text-xs px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30";
+            }
+            showToast("Checksheet Kebersihan LAB TEI Resmi Disetujui!", "success");
+        }
+
+        function resetForm() {
+            if (confirm("Apakah Anda yakin ingin mereset seluruh checksheet ini?")) {
+                state.pickets = defaultPicketMembers.map((name, i) => ({ id: i + 1, name: name, status: 'hadir' }));
+                state.checklists = checklistAreas.map(item => ({ id: item.id, category: item.category, checked: false, condition: 'Bersih & Rapi', note: '', assignedTo: 'Semua Piket' }));
+                renderPickets();
+                renderChecklist();
+                clearSignature();
+                const genNotes = document.getElementById('general-notes');
+                if (genNotes) genNotes.value = '';
+                updateProgress();
+                updatePicketStats();
+                showToast("Form berhasil di-reset", "info");
+            }
+        }
+
+        function saveData() {
+            const dataToSave = {
+                labRoom: document.getElementById('lab-room')?.value || '',
+                date: document.getElementById('inspection-date')?.value || '',
+                coordinator: document.getElementById('coordinator-name')?.value || '',
+                pickets: state.pickets,
+                checklists: state.checklists,
+                notes: document.getElementById('general-notes')?.value || '',
+                signed: state.signatureLocked
+            };
+
+            localStorage.setItem('lab_tei_checksheet', JSON.stringify(dataToSave));
+            showToast("Draft Checksheet berhasil disimpan!", "success");
+        }
+
+        function showToast(message, type = "success") {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-message');
+            const toastIcon = document.getElementById('toast-icon');
+
+            if (!toast || !toastMsg || !toastIcon) return;
+
+            toastMsg.textContent = message;
+
+            if (type === "success") {
+                toastIcon.className = "fa-solid fa-circle-check text-emerald-400 text-lg";
+                toast.className = toast.className.replace(/border-\w+-500/, "border-emerald-500");
+            } else if (type === "warning") {
+                toastIcon.className = "fa-solid fa-triangle-exclamation text-amber-400 text-lg";
+                toast.className = toast.className.replace(/border-\w+-500/, "border-amber-500");
+            } else {
+                toastIcon.className = "fa-solid fa-circle-info text-cyan-400 text-lg";
+                toast.className = toast.className.replace(/border-\w+-500/, "border-cyan-500");
+            }
+
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+
+            setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
